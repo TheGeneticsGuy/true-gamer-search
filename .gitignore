@@ -40,3 +40,12 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Secrets
+.env
+secret.js
+
+# Dependencies
+node_modules
+/dist
+.DS_Store
