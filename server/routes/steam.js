@@ -3,12 +3,15 @@ const router = express.Router();
 const axios = require('axios');
 const User = require('../models/user');
 
-// Steam API Base URL
 const STEAM_API_BASE = 'http://api.steampowered.com';
 const API_KEY = process.env.STEAM_API_KEY;
 
-// POST /api/steam/auth
+// Log to confirm the file is loaded
+console.log('Steam Route Loaded. API Key exists:', !!API_KEY);
+
 router.post('/auth', async (req, res) => {
+  console.log('Received Auth Request:', req.body); // <--- Debug Log
+
   const userInput = req.body.input;
 
   if (!userInput) {
@@ -18,7 +21,7 @@ router.post('/auth', async (req, res) => {
   try {
     let steamId = userInput;
 
-    // Regex checks for 17 digits (standard Steam64 ID)
+    // 1. Resolve Vanity URL if input is NOT a 17-digit number
     if (!/^\d{17}$/.test(userInput)) {
       const resolveUrl = `${STEAM_API_BASE}/ISteamUser/ResolveVanityURL/v0001/?key=${API_KEY}&vanityurl=${userInput}`;
       const resolveRes = await axios.get(resolveUrl);
@@ -30,7 +33,7 @@ router.post('/auth', async (req, res) => {
       }
     }
 
-    // Get Player Summary (Avatar, Real Name)
+    // 2. Get Player Summary
     const summaryUrl = `${STEAM_API_BASE}/ISteamUser/GetPlayerSummaries/v0002/?key=${API_KEY}&steamids=${steamId}`;
     const summaryRes = await axios.get(summaryUrl);
     const players = summaryRes.data.response.players;
@@ -41,8 +44,7 @@ router.post('/auth', async (req, res) => {
 
     const player = players[0];
 
-    // 3. Upsert User to MongoDB (Update if exists, Create if new)
-    // We only update the basic info here. Games sync happens later.
+    // 3. Upsert User
     let user = await User.findOne({ steamId: steamId });
 
     if (!user) {
@@ -55,7 +57,6 @@ router.post('/auth', async (req, res) => {
         wishlist: []
       });
     } else {
-      // Update existing user profile info
       user.username = player.personaname;
       user.avatarUrl = player.avatarfull;
     }

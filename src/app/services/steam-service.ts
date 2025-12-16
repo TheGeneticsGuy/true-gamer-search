@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, tap } from 'rxjs';
-import { environment } from '../../environments/environment';
 
 export interface SteamUser {
   steamId: string;
@@ -13,7 +12,7 @@ export interface SteamUser {
   providedIn: 'root'
 })
 export class SteamService {
-  private apiUrl = `${environment.apiUrl}/steam`;
+  private apiUrl = 'http://localhost:3000/api/steam';
 
   // This allows any component to know WHO is logged in instantly
   private currentUserSubject = new BehaviorSubject<SteamUser | null>(null);
