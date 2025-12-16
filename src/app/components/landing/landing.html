@@ -1,0 +1,44 @@
+<div class="container d-flex flex-column justify-content-center align-items-center vh-100">
+  <div class="text-center mb-5">
+    <h1 class="display-4 fw-bold">True Gamer Search</h1>
+    <p class="lead text-muted">End the analysis paralysis. Find what to play next.</p>
+  </div>
+
+  <div class="card shadow-lg p-4" style="width: 100%; max-width: 400px;">
+    <div class="card-body">
+      <h5 class="card-title text-center mb-4">Sync Your Library</h5>
+
+      <div class="mb-3">
+        <label class="form-label">Profile Name</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          [formControl]="profileName"
+          (keyup.enter)="onLogin()"
+          placeholder="e.g. GamerTag123">
+
+        <div class="form-text">
+          Ensure your Steam Privacy settings are Public or this will not work.
+        </div>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert alert-danger text-center">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <button
+        class="btn btn-primary w-100 btn-lg"
+        (click)="onLogin()"
+        [disabled]="isLoading || profileName.invalid">
+
+        @if (!isLoading) {
+          Sync Profile
+        } @else {
+          <span class="spinner-border spinner-border-sm"></span>
+        }
+      </button>
+    </div>
+  </div>
+</div>
