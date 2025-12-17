@@ -4,41 +4,74 @@
     <p class="lead text-muted">End the analysis paralysis. Find what to play next.</p>
   </div>
 
-  <div class="card shadow-lg p-4" style="width: 100%; max-width: 400px;">
+  <div class="card shadow-lg p-4" style="width: 100%; max-width: 450px;">
     <div class="card-body">
-      <h5 class="card-title text-center mb-4">Sync Your Library</h5>
 
-      <div class="mb-3">
-        <label class="form-label">Profile Name</label>
-        <input
-          type="text"
-          class="form-control form-control-lg"
-          [formControl]="profileName"
-          (keyup.enter)="onLogin()"
-          placeholder="e.g. GamerTag123">
+      <!-- NO USER (Login Form) -->
+      @if (!foundUser) {
+        <h5 class="card-title text-center mb-4">Identify Yourself</h5>
 
-        <div class="form-text">
-          Ensure your Steam Privacy settings are Public or this will not work.
+        <div class="mb-3">
+          <label class="form-label">Steam Profile Name</label>
+          <input
+            type="text"
+            class="form-control form-control-lg"
+            [formControl]="profileName"
+            (keyup.enter)="onFindUser()"
+            placeholder="e.g. GamerTag123">
+          <div class="form-text">
+            Ensure your Steam Privacy settings are Public or connect your Steam account.
+          </div>
         </div>
-      </div>
 
+        <button
+          class="btn btn-primary w-100 btn-lg"
+          (click)="onFindUser()"
+          [disabled]="isLoading || profileName.invalid">
+          @if (isLoading) {
+            <span class="spinner-border spinner-border-sm"></span>
+          } @else {
+            Find Profile
+          }
+        </button>
+      }
+
+      <!-- USER FOUND -->
+      @else {
+        <div class="text-center mb-4">
+          <img [src]="foundUser.avatarUrl" class="rounded-circle shadow-sm mb-3" style="width: 80px; height: 80px;">
+          <h4>Welcome, {{ foundUser.username }}</h4>
+          <p class="text-muted small">Ready to sync your games?</p>
+        </div>
+
+        <div class="d-grid gap-3">
+          <button class="btn btn-success btn-lg" (click)="onSync()" [disabled]="isLoading">
+            @if (isLoading) {
+              <span class="spinner-border spinner-border-sm me-2"></span> Syncing...
+            } @else {
+              <i class="bi bi-cloud-download me-2"></i> Sync Library & Wishlist
+            }
+          </button>
+
+          <button class="btn btn-outline-secondary" (click)="onSkipSync()" [disabled]="isLoading">
+            Skip Sync
+          </button>
+
+          <hr>
+
+          <button class="btn btn-link text-danger text-decoration-none btn-sm" (click)="onLogout()">
+            Not you? Switch Account
+          </button>
+        </div>
+      }
+
+      <!-- GLOBAL ERROR MESSAGE -->
       @if (errorMessage) {
-        <div class="alert alert-danger text-center">
+        <div class="alert alert-danger text-center mt-3 mb-0">
           {{ errorMessage }}
         </div>
       }
 
-      <button
-        class="btn btn-primary w-100 btn-lg"
-        (click)="onLogin()"
-        [disabled]="isLoading || profileName.invalid">
-
-        @if (!isLoading) {
-          Sync Profile
-        } @else {
-          <span class="spinner-border spinner-border-sm"></span>
-        }
-      </button>
     </div>
   </div>
 </div>

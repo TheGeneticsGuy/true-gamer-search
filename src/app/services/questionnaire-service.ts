@@ -28,7 +28,8 @@ export interface LibraryStats {
 })
 export class QuestionnaireService {
   // The Master List of all the games
-  private masterLibrary = new BehaviorSubject<Game[]>([]);
+  private masterLibrarySubject = new BehaviorSubject<Game[]>([]);
+  private wishlistSubject = new BehaviorSubject<Game[]>([]);
 
   // The Calculated Stats (for the count on the wizard buttons)
   private statsSubject = new BehaviorSubject<LibraryStats>({ total: 0, steamDeck: 0, vr: 0, single: 0, coop: 0, multi: 0 });
@@ -52,8 +53,9 @@ export class QuestionnaireService {
   constructor() {}
 
   // Calling when SteamService finishes syncing the user's library
-  setLibrary(games: Game[]) {
-    this.masterLibrary.next(games);
+  setLibrary(games: Game[], wishlist: Game[]) {
+    this.masterLibrarySubject.next(games);
+    this.wishlistSubject.next(wishlist);
     this.calculateStats(games);
   }
 
@@ -104,11 +106,17 @@ export class QuestionnaireService {
 
   // Randomizer
   getRandomGames(count: number): Game[] {
-    const allGames = this.masterLibrary.value;
-    if (allGames.length === 0) return [];
+    let pool = [...this.masterLibrarySubject.value];
 
-    // Returning a new array, not just mem ref
-    const shuffled = [...allGames].sort(() => 0.5 - Math.random());
+    if (this.preferencesSubject.value.showWishlist) {
+      // Adding a flag to wishlist items so I can add a "BUY" button to redirect to Steam
+      const wishGames = this.wishlistSubject.value.map(g => ({...g, onWishlist: true}));
+      pool = [...pool, ...wishGames];
+    }
+
+    if (pool.length === 0) return [];
+
+    const shuffled = pool.sort(() => 0.5 - Math.random());
     return shuffled.slice(0, count);
   }
 

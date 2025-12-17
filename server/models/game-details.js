@@ -1,29 +1,41 @@
+const mongoose = require('mongoose');
+
 const gameDetailsSchema = mongoose.Schema({
   appId: { type: Number, required: true, unique: true },
   name: { type: String, required: true },
-  description: { type: String },
   headerImage: { type: String },
+  shortDescription: { type: String },
 
-  // Developer/Publisher
+  // Dev info
   developers: [{ type: String }],
   publishers: [{ type: String }],
+  releaseDate: { type: String },
 
-  // Release Date
-  releaseDate: { type: String }, // "20 Aug, 2024"
+  // The Filters
+  isFree: { type: Boolean, default: false },
+  controllerSupport: { type: String }, // "full", "none", "Partial?"
 
-  // Reviews - this mirrors the games' store page
+  // Categories (Single-Player, Co-op, Multiplayer)
+  categories: [{
+    id: Number,
+    description: String
+  }],
+
+  // Genres (Action, RPG)
+  genres: [{
+    id: String,
+    description: String
+  }],
+
+  // Reviews (From appreviews API)
   reviews: {
-    summary: { type: String }, // "Very Positive", "Mixed"
-    total: { type: Number },   // 14500
-    score: { type: Number },   // 0-10 (Steam's internal score)
-    desc: { type: String }     // "95% of the 14,500 user reviews"
+    summary: { type: String }, // "Very Positive"
+    score: { type: Number },   // 0-10 internal score
+    total: { type: Number },
+    desc: { type: String }     // "95% of the 14,000 reviews..."
   },
 
-  // Tags
-  categories: [{ id: Number, description: String }], // Like controller support
-  genres: [{ id: String, description: String }],
-  tags: [{ type: String }], // User defined tags from Steam ("Soulslike")
-
-  // Last Updated - I think knowing if it is still active development is interesting.
   lastUpdated: { type: Date, default: Date.now }
 });
+
+module.exports = mongoose.model('GameDetails', gameDetailsSchema);
