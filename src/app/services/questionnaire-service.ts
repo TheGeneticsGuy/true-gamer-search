@@ -1,8 +1,101 @@
 import { Injectable } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import { Game } from '../models/game.model';
+
+export interface WizardPreferences {
+  platform: 'pc' | 'steam_deck' | 'vr';
+  playerType: 'single' | 'coop' | 'multi';
+  maxHours: number;
+  showWishlist: boolean;
+}
+
+export interface LibraryStats {
+  total: number;
+  steamDeck: number;
+  vr: number;
+  single: number;
+  coop: number; // As in, co-op, not coop lol
+  multi: number;
+}
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
-export class Questionnaire {
-  
+export class QuestionnaireService {
+  // The Master List of all the games
+  private masterLibrary = new BehaviorSubject<Game[]>([]);
+
+  // The Calculated Stats (for the count on the wizard buttons)
+  private statsSubject = new BehaviorSubject<LibraryStats>({ total: 0, steamDeck: 0, vr: 0, single: 0, coop: 0, multi: 0 });
+  public stats$ = this.statsSubject.asObservable();
+
+  // User Preferences
+  private initialState: WizardPreferences = {
+    platform: 'pc',
+    playerType: 'single',
+    maxHours: 50,
+    showWishlist: false
+  };
+
+  // Created the Subject so other components (notably wizard-summary) can sub to it
+  private preferencesSubject = new BehaviorSubject<WizardPreferences>(this.initialState);
+  public preferences$ = this.preferencesSubject.asObservable();
+
+  constructor() {}
+
+  // Calling when SteamService finishes syncing the user's library
+  setLibrary(games: Game[]) {
+    this.masterLibrary.next(games);
+    this.calculateStats(games);
+  }
+
+  // Counts the numbers of each of these
+  private calculateStats(games: Game[]) {
+    const stats: LibraryStats = {
+      total: games.length,
+      steamDeck: games.filter(g => g.steamDeckVerified).length,
+      vr: games.filter(g => g.tags?.includes('VR')).length,
+      single: games.filter(g => g.tags?.includes('Singleplayer')).length,
+      coop: games.filter(g=> g.tags?.includes('Co-op')).length,
+      multi: games.filter(g => g.tags?.includes('Multiplayer')).length
+    };
+    this.statsSubject.next(stats);
+  }
+
+  updatePreferences(newPrefs: Partial<WizardPreferences>) {
+    this.preferencesSubject.next({
+      ...this.preferencesSubject.value,
+      ...newPrefs
+    });
+  }
+
+  getCurrentPreferences() {
+    return this.preferencesSubject.value;
+  }
+
+  // If you go back to step 1, reset the wizard start
+  resetFutureSteps(currentStep: number) {
+    const current = { ...this.preferencesSubject.value };
+
+    if (currentStep === 1) {
+      current.playerType = 'single'; // Default to start
+      current.maxHours = 50;
+    }
+    if (currentStep === 2) {
+      current.maxHours = 50;
+    }
+
+    this.preferencesSubject.next(current);
+  }
+
+  // Randomizer
+  getRandomGames(count: number): Game[] {
+    const allGames = this.masterLibrary.value;
+    if (allGames.length === 0) return [];
+
+    // Returning a new array, not just mem ref
+    const shuffled = [...allGames].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+  }
+
 }

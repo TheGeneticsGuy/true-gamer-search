@@ -12,6 +12,7 @@ import { Wizard } from './components/wizard/wizard';
 import { QueueContainer } from './components/queue-container/queue-container';
 import { GameCard } from './components/game-card/game-card';
 import { LibraryList } from './components/library-list/library-list';
+import { WizardSummary } from './components/wizard-summary/wizard-summary';
 
 @NgModule({
   declarations: [
@@ -22,7 +23,8 @@ import { LibraryList } from './components/library-list/library-list';
     Wizard,
     QueueContainer,
     GameCard,
-    LibraryList
+    LibraryList,
+    WizardSummary
   ],
   imports: [
     BrowserModule,

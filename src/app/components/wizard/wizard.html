@@ -1,1 +1,145 @@
-<p>wizard works!</p>
+<div class="container vh-100 d-flex align-items-center">
+  <div class="row w-100 shadow-lg g-0 rounded overflow-hidden">
+
+    <!-- Header -->
+    <div class="card-header bg-dark text-white p-4 text-center">
+      <h3>Let's narrow it down</h3>
+      <div class="progress mt-3" style="height: 5px;">
+        <div class="progress-bar bg-success" [style.width.%]="(currentStep / totalSteps) * 100"></div>
+      </div>
+    </div>
+
+    <div class="col-md-8 bg-white p-0">
+      <div class="card h-100 border-0">
+
+        <div class="card-body p-5">
+
+        <!-- Choose Platform-->
+        @if (currentStep === 1) {
+            <h4 class="text-center mb-4">Choose Your Platform</h4>
+            <div class="d-grid gap-3">
+
+            <button class="btn btn-outline-dark btn-lg p-3 d-flex justify-content-between align-items-center"
+                [class.active]="preferences.platform === 'pc'"
+                (click)="selectPlatform('pc')">
+                <span><i class="bi bi-pc-display me-2"></i> Desktop / Laptop</span>
+                <!-- The Count of Games -->
+                <span class="badge bg-secondary rounded-pill">{{ stats.total }}</span>
+            </button>
+
+            <button class="btn btn-outline-dark btn-lg p-3 d-flex justify-content-between align-items-center"
+                [class.active]="preferences.platform === 'steam_deck'"
+                (click)="selectPlatform('steam_deck')">
+                <span><i class="bi bi-controller me-2"></i> Steam Deck</span>
+                <span class="badge bg-secondary rounded-pill">{{ stats.steamDeck }}</span>
+            </button>
+
+            <button class="btn btn-outline-dark btn-lg p-3 d-flex justify-content-between align-items-center"
+                [class.active]="preferences.platform === 'vr'"
+                (click)="selectPlatform('vr')">
+                <span><i class="bi bi-headset-vr me-2"></i> VR Headset</span>
+                <span class="badge bg-secondary rounded-pill">{{ stats.vr }}</span>
+            </button>
+            </div>
+        }
+
+        <!-- SP, MP, Co-op -->
+        @if (currentStep === 2) {
+            <h4 class="text-center mb-4">What's the vibe?</h4>
+            <div class="row g-3">
+            <!-- Solo -->
+            <div class="col-4">
+                <button class="btn btn-outline-primary w-100 h-100 py-4 d-flex flex-column align-items-center"
+                (click)="selectPlayerType('single')">
+                <i class="bi bi-person-fill fs-1"></i>
+                <strong class="mt-2">Single-Player</strong>
+                <small class="text-muted">{{ stats.single }} Games</small>
+                </button>
+            </div>
+            <!-- Co-op -->
+            <div class="col-4">
+                <button class="btn btn-outline-success w-100 h-100 py-4 d-flex flex-column align-items-center"
+                (click)="selectPlayerType('coop')">
+                <i class="bi bi-people-fill fs-1"></i>
+                <strong class="mt-2">Co-Op Campaign</strong>
+                <small class="text-muted">{{ stats.coop }} Games</small>
+                </button>
+            </div>
+            <!-- PvP / MP -->
+            <div class="col-4">
+                <button class="btn btn-outline-danger w-100 h-100 py-4 d-flex flex-column align-items-center"
+                (click)="selectPlayerType('multi')">
+                <i class="bi bi-globe fs-1"></i>
+                <strong class="mt-2">Multiplayer / PVP</strong>
+                <small class="text-muted">{{ stats.multi }} Games</small>
+                </button>
+            </div>
+            </div>
+        }
+
+        <!-- SOLO FILTER (Time) -->
+        @if (currentStep === 3 && preferences.playerType === 'single') {
+            <h4 class="text-center mb-4">How long to beat?</h4>
+            <label class="form-label d-flex justify-content-between">
+            <span>Max Duration:</span>
+            <span class="badge bg-primary fs-5">{{ preferences.maxHours }} hours</span>
+            </label>
+
+            <input
+                type="range"
+                class="form-range my-4"
+                min="1"
+                max="100"
+                [(ngModel)]="preferences.maxHours"
+            >
+
+            <div class="form-check form-switch mt-3">
+            <input
+                class="form-check-input"
+                type="checkbox"
+                [(ngModel)]="preferences.showWishlist"
+            >
+            <label class="form-check-label">Include Wishlist?</label>
+            </div>
+        }
+
+        <!-- MULTI FILTER (Activity) -->
+        @if (currentStep === 3 && preferences.playerType !== 'single') {
+            <h4 class="text-center mb-4">Community Activity</h4>
+            <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> We will look for games with active player bases.
+            </div>
+            <!-- TODO: Add more multiplayer toggles -->
+            <div class="d-grid">
+                <button class="btn btn-outline-dark">Any Activity Level</button>
+                <button class="btn btn-outline-dark mt-2">High Population Only</button>
+            </div>
+        }
+
+        </div>
+
+        <!-- Footer Controls of the wizard-->
+        <div class="card-footer p-3">
+        <div class="d-flex justify-content-between mb-3">
+            <button class="btn btn-secondary" (click)="prevStep()">Back</button>
+            <button class="btn btn-primary px-4" (click)="nextStep()">
+            {{ currentStep === totalSteps ? 'Show Games' : 'Next' }}
+            </button>
+        </div>
+
+        <!-- RANDOM GAME BYPASS -->
+        <button class="btn btn-warning w-100 fw-bold" (click)="triggerRandomizer()">
+            <i class="bi bi-dice-5-fill me-2"></i> Pick 3 random games for me
+        </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: THE LIVE SUMMARY -->
+    <div class="col-md-4 border-start">
+      <app-wizard-summary></app-wizard-summary>
+    </div>
+
+  </div>
+</div>
