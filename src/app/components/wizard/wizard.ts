@@ -10,46 +10,64 @@ import { QuestionnaireService, WizardPreferences, LibraryStats } from '../../ser
 })
 export class Wizard implements OnInit {
   currentStep = 1;
-  totalSteps = 3; // I will have this dynamically update as we build the path and
-                  // choices are made.
+  totalSteps = 5;
 
-  preferences: WizardPreferences;
+  prefs!: WizardPreferences; // Declaring but not assigning yet til constructor
   stats: LibraryStats = { total: 0, steamDeck: 0, vr: 0, single: 0, coop: 0, multi: 0 };
 
+  // Hardcoded Genre List - I chose popular genres
+  availableGenres = [
+    'Action', 'Adventure', 'RPG', 'Strategy', 'Simulation',
+    'Indie', 'Casual', 'Racing', 'Sports', 'Horror',
+    'Puzzle', 'Platformer', 'Sci-Fi', 'Fantasy', 'Shooter'
+  ];
+
   constructor(private qService: QuestionnaireService, private router: Router) {
-    this.preferences = this.qService.getCurrentPreferences();
+    this.prefs = this.qService.getCurrentPreferences();
+    // Subbing here so the local 'prefs' stays in sync if we reset it
+    this.qService.preferences$.subscribe(p => this.prefs = { ...p });
   }
 
   ngOnInit() {
-    // Subscribe to stats to update the button badges
     this.qService.stats$.subscribe(s => this.stats = s);
   }
 
+  // Update the summary instantly
+  syncState() {
+    this.qService.updatePreferences(this.prefs);
+  }
+
+  // WIZARD SELECTIONS
   selectPlatform(platform: 'pc' | 'steam_deck' | 'vr') {
-    this.preferences.platform = platform;
-
-    // WIPE FUTURE SELECTIONS
-    // If I change platform, maybe change plaeyr type? So ya, wipe
+    this.prefs.platform = platform;
     this.qService.resetFutureSteps(1);
-
+    this.syncState();
     this.nextStep();
   }
 
   selectPlayerType(type: 'single' | 'coop' | 'multi') {
-    this.preferences.playerType = type;
-
-    // WIPE TIME SETTINGS
-    // Single player game at  50hrs is different than Multiplayer 50hrs, so different filters
+    this.prefs.playerType = type;
     this.qService.resetFutureSteps(2);
-
+    this.syncState();
     this.nextStep();
   }
 
-  //Step forward in the wizard
-  nextStep() {
-    // Save current state
-    this.qService.updatePreferences(this.preferences);
+  toggleGenre(genre: string) {
+    if (this.prefs.genres.includes(genre)) {
+      this.prefs.genres = this.prefs.genres.filter(g => g !== genre);
+    } else {
+      this.prefs.genres.push(genre);
+    }
+    this.syncState();
+  }
 
+  selectScore(score: any) {
+    this.prefs.minReviewScore = score;
+    this.syncState();
+  }
+
+  // NAV
+  nextStep() {
     if (this.currentStep < this.totalSteps) {
       this.currentStep++;
     } else {
@@ -61,20 +79,16 @@ export class Wizard implements OnInit {
     if (this.currentStep > 1) {
       this.currentStep--;
     } else {
-      // If on Step 1, go back to Landing;
-      this.router.navigate(['/']);
+      this.router.navigate(['/']); // Back to Landing
     }
   }
 
-  // The "I'm Feeling Lucky" Bypass
   triggerRandomizer() {
-    // Logic to route to queue with a "random" flag
-    console.log('Randomizer Triggered');
     this.router.navigate(['/queue'], { queryParams: { mode: 'random' } });
   }
 
   finishWizard() {
-    console.log('Wizard Complete', this.preferences);
-    this.router.navigate(['/queue']); // Standard filter flow
+    this.syncState(); // Final save
+    this.router.navigate(['/queue']);
   }
 }

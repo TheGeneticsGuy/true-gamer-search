@@ -2,11 +2,15 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Game } from '../models/game.model';
 
+export type ReviewScore = 'Overwhelmingly Positive' | 'Very Positive' | 'Positive' | 'Mostly Positive' | 'Mixed' | 'Mostly Negative' | 'Negative' | 'Very Negative' | 'Overwhelmingly Negative' | 'Any';
+
 export interface WizardPreferences {
-  platform: 'pc' | 'steam_deck' | 'vr';
-  playerType: 'single' | 'coop' | 'multi';
-  maxHours: number;
-  showWishlist: boolean;
+  showWishlist: boolean;          // Moved to Step 1 of wizard
+  platform: 'pc' | 'steam_deck' | 'vr' | null;
+  playerType: 'single' | 'coop' | 'multi' | null;
+  maxHours: number;               // 9999 = "Any" - just placeholder
+  genres: string[];
+  minReviewScore: ReviewScore;
 }
 
 export interface LibraryStats {
@@ -31,10 +35,12 @@ export class QuestionnaireService {
 
   // User Preferences
   private initialState: WizardPreferences = {
-    platform: 'pc',
-    playerType: 'single',
+    showWishlist: false,
+    platform: null,      // Null means awaiting selection
+    playerType: null,
     maxHours: 50,
-    showWishlist: false
+    genres: [],
+    minReviewScore: 'Any'
   };
 
   // Created the Subject so other components (notably wizard-summary) can sub to it
@@ -78,10 +84,15 @@ export class QuestionnaireService {
     const current = { ...this.preferencesSubject.value };
 
     if (currentStep === 1) {
-      current.playerType = 'single'; // Default to start
+      current.playerType = null;
       current.maxHours = 50;
+      current.genres = [];
+      current.minReviewScore = 'Any';
     }
     if (currentStep === 2) {
+      current.genres = [];
+      current.minReviewScore = 'Any';
+      // Reset hours if switching types, but keep default
       current.maxHours = 50;
     }
 

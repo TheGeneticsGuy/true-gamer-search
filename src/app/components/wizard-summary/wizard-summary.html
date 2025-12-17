@@ -5,41 +5,58 @@
     <ul class="list-group list-group-flush bg-transparent">
 
       <!-- Platform -->
-      <li class="list-group-item bg-transparent d-flex align-items-center">
-        <i class="bi bi-display fs-4 me-3 text-primary"></i>
-        <div>
-          <small class="text-muted d-block">Platform</small>
-          <strong>{{ getPlatformLabel() }}</strong>
-        </div>
+      <li class="list-group-item bg-transparent">
+        <small class="text-muted d-block">Platform</small>
+        @if (prefs.platform) {
+          <strong class="text-primary">{{ getPlatformLabel() }}</strong>
+        } @else {
+          <span class="text-muted fst-italic">Awaiting Selection...</span>
+        }
       </li>
 
-      <!-- Player Type (Only show if Step 1 finished) -->
-      <li class="list-group-item bg-transparent d-flex align-items-center mt-3">
-        <i class="bi bi-people fs-4 me-3 text-success"></i>
-        <div>
-          <small class="text-muted d-block">Mode</small>
-          <strong>{{ getPlayerLabel() }}</strong>
-        </div>
+      <!-- Mode -->
+      <li class="list-group-item bg-transparent">
+        <small class="text-muted d-block">Mode</small>
+        @if (prefs.playerType) {
+          <strong class="text-success">{{ getPlayerLabel() }}</strong>
+        } @else {
+          <span class="text-muted fst-italic">Awaiting Selection...</span>
+        }
       </li>
 
-      <!-- Time / Filters (Only show if Step 2 is done) -->
-      <li class="list-group-item bg-transparent d-flex align-items-center mt-3">
-        <i class="bi bi-hourglass-split fs-4 me-3 text-warning"></i>
-        <div>
-          <small class="text-muted d-block">Time Limit</small>
-          <!-- This number updates in real-time via the Service Observable -->
-          <strong class="fs-4">{{ prefs.maxHours }} hrs</strong>
-        </div>
+      <!-- Time -->
+      <li class="list-group-item bg-transparent">
+        <small class="text-muted d-block">Average Game Time or Less</small>
+        @if (prefs.playerType === 'multi') {
+           <span>Activity Filter</span>
+        } @else {
+           <strong>{{ prefs.maxHours >= 100 ? 'Any Length' : '< ' + prefs.maxHours + ' hrs' }}</strong>
+        }
       </li>
 
-      <!-- Wishlist Toggle -->
-      @if (prefs.showWishlist) {
-        <li class="list-group-item bg-transparent mt-3 text-center">
-          <span class="badge bg-info text-dark">
-            <i class="bi bi-stars"></i> Including Wishlist
-          </span>
-        </li>
-      }
+      <!-- Genres -->
+      <li class="list-group-item bg-transparent">
+        <small class="text-muted d-block">Genres</small>
+        @if (prefs.genres.length > 0) {
+          <div class="d-flex flex-wrap gap-1 mt-1">
+            @for (g of prefs.genres; track g) {
+              <span class="badge bg-secondary">{{ g }}</span>
+            }
+          </div>
+        } @else {
+          <span class="text-muted fst-italic">Any Genre</span>
+        }
+      </li>
+
+      <!-- Review Score -->
+      <li class="list-group-item bg-transparent">
+        <small class="text-muted d-block">Min Score</small>
+        @if (prefs.minReviewScore !== 'Any') {
+          <strong class="text-success">{{ getScoreLabel() }}</strong>
+        } @else {
+          <span class="text-muted fst-italic">Any Score</span>
+        }
+      </li>
 
     </ul>
   </div>

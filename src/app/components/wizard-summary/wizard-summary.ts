@@ -12,6 +12,8 @@ export class WizardSummary implements OnInit {
     platform: 'pc',
     playerType: 'single',
     maxHours: 50,
+    genres: [],
+    minReviewScore: 'Any',
     showWishlist: false
   };
 
@@ -25,12 +27,39 @@ export class WizardSummary implements OnInit {
 
   // Helper for display
   getPlatformLabel(): string {
-    const map = { pc: 'Desktop / Laptop', steam_deck: 'Steam Deck', vr: 'VR Headset' };
+    if (!this.prefs.platform) {
+      return 'Awaiting Selection';
+    }
+
+    const map = {
+      pc: 'Desktop / PC',
+      steam_deck: 'Steam Deck',
+      vr: 'VR Headset'
+    };
+
     return map[this.prefs.platform];
   }
 
   getPlayerLabel(): string {
-    const map = { single: 'Single-Player', coop: 'Co-Op Campaign', multi: 'Multiplayer / PvP' };
+    // 1. Handle the null case
+    if (!this.prefs.playerType) {
+      return 'Awaiting Selection';
+    }
+
+    const map = {
+      single: 'Solo Adventure',
+      coop: 'Co-Op Campaign',
+      multi: 'Multiplayer / PvP'
+    };
+
     return map[this.prefs.playerType];
+  }
+
+  getScoreLabel(): string {
+    const s = this.prefs.minReviewScore;
+    if (s === 'Any') return 'Any Score';
+    if (s === 'Overwhelmingly Positive') return 'Overwhelmingly Pos.';
+    if (s === 'Overwhelmingly Negative') return 'Overwhelmingly Neg.';
+    return s; // 'Positive', 'Mixed', etc.
   }
 }
