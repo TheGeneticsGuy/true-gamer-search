@@ -9,6 +9,7 @@ export interface WizardPreferences {
   platform: 'pc' | 'steam_deck' | 'vr' | null;
   playerType: 'single' | 'coop' | 'multi' | null;
   maxHours: number;               // 9999 = "Any" - just placeholder
+  minPlayerCount: number;         // (0 = Any, 1000 = Healthy, 10000 = Massive)
   genres: string[];
   minReviewScore: ReviewScore;
 }
@@ -39,6 +40,7 @@ export class QuestionnaireService {
     platform: null,      // Null means awaiting selection
     playerType: null,
     maxHours: 50,
+    minPlayerCount: 0,
     genres: [],
     minReviewScore: 'Any'
   };
@@ -92,8 +94,9 @@ export class QuestionnaireService {
     if (currentStep === 2) {
       current.genres = [];
       current.minReviewScore = 'Any';
-      // Reset hours if switching types, but keep default
+      // Reset hours if switching mode types, but keep default
       current.maxHours = 50;
+      current.minPlayerCount = 0;
     }
 
     this.preferencesSubject.next(current);

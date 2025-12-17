@@ -12,6 +12,7 @@ export class WizardSummary implements OnInit {
     platform: null,
     playerType: null,
     maxHours: 50,
+    minPlayerCount: 0,
     genres: [],
     minReviewScore: 'Any',
     showWishlist: false

@@ -84,7 +84,7 @@
 
           <!-- STEP 3  -->
           @if (currentStep === 3) {
-            <!-- Single OR Co-op gets Time Slider -->
+            <!-- Single OR Co-op gets Time Slider, Multiplayer gets Activity-->
             @if (prefs.playerType !== 'multi') {
               <h4 class="text-center mb-4">Average Completion Time (Max) </h4>
               <label class="form-label d-flex justify-content-between">
@@ -104,10 +104,39 @@
                 <span>Any (100+)</span>
               </div>
             } @else {
-              <!-- Multiplayer gets Activity instead -->
+              <!-- Multiplayer gets Activity -->
               <h4 class="text-center mb-4">Community Activity</h4>
-              <div class="alert alert-info">
-                Filtering for active player bases...
+              <p class="text-center text-muted mb-4">How easy should it be to find a match?</p>
+
+              <div class="d-grid gap-3">
+
+                <!-- 10k+ -->
+                <button class="btn btn-lg p-3 d-flex align-items-center justify-content-between"
+                  [class.btn-outline-info]="prefs.minPlayerCount !== 10000"
+                  [class.btn-info]="prefs.minPlayerCount === 10000"
+                  (click)="selectActivity(10000)">
+                  <span class="fw-bold"><i class="bi bi-fire me-2"></i> Massive</span>
+                  <small>10,000+ Active Players</small>
+                </button>
+
+                <!-- 1k+ -->
+                <button class="btn btn-lg p-3 d-flex align-items-center justify-content-between"
+                  [class.btn-outline-warning]="prefs.minPlayerCount !== 1000"
+                  [class.btn-warning]="prefs.minPlayerCount === 1000"
+                  (click)="selectActivity(1000)">
+                  <span class="fw-bold"><i class="bi bi-people-fill me-2"></i> Healthy</span>
+                  <small>1,000+ Active Players</small>
+                </button>
+
+                <!-- Any -->
+                <button class="btn btn-lg p-3 d-flex align-items-center justify-content-between"
+                  [class.btn-outline-secondary]="prefs.minPlayerCount !== 0"
+                  [class.btn-secondary]="prefs.minPlayerCount === 0"
+                  (click)="selectActivity(0)">
+                  <span class="fw-bold"><i class="bi bi-person me-2"></i> Any Size</span>
+                  <small>Niche / Older Games</small>
+                </button>
+
               </div>
             }
           }

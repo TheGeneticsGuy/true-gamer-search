@@ -34,23 +34,24 @@ export class Wizard implements OnInit {
     'Shooter'
   ];
 
+  // Multiplayer often has unique specific genres
   multiplayerGenres = [
-  'Shooter',
-  'Extraction Shooter',
-  'Arena Shooter',
-  'Hero Shooter',
-  'Battle Royale',
-  'MOBA',
-  'MMO',
-  'Survival',
-  'Sandbox',
-  'Fighting',
-  'Brawler',
-  'Sports',
-  'Strategy',
-  'Social',
-  'Party'
-];
+    'Shooter',
+    'Extraction',
+    'Arena',
+    'Hero',
+    'Battle Royale',
+    'MOBA',
+    'MMO',
+    'Survival',
+    'Sandbox',
+    'Fighting',
+    'Brawler',
+    'Sports',
+    'Strategy',
+    'Social',
+    'Party'
+  ];
 
 
   constructor(private qService: QuestionnaireService, private router: Router) {
@@ -94,6 +95,12 @@ export class Wizard implements OnInit {
 
   selectScore(score: any) {
     this.prefs.minReviewScore = score;
+    this.syncState();
+  }
+
+  // For Multiplayer Step 3 page
+  selectActivity(minPlayers: number) {
+    this.prefs.minPlayerCount = minPlayers;
     this.syncState();
   }
 

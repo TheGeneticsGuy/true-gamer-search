@@ -26,11 +26,26 @@
 
       <!-- Time -->
       <li class="list-group-item bg-transparent">
-        <small class="text-muted d-block">Avg. Time to Beat Game (Max)</small>
-        @if (prefs.playerType === 'multi') {
-           <span>Activity Filter</span>
-        } @else {
+
+        <!-- HEADER LABEL -->
+        <small class="text-muted d-block">
+          {{ prefs.playerType === 'multi' ? 'Population' : 'Avg. Time to Beat Game (Max)' }}
+        </small>
+
+        <!-- SINGLE/COOP (Time) -->
+        @if (prefs.playerType !== 'multi') {
            <strong>{{ prefs.maxHours >= 100 ? 'Any Length' : '< ' + prefs.maxHours + ' hrs' }}</strong>
+        }
+
+        <!-- MULTIPLAYER (Activity) -->
+        @else {
+           @if (prefs.minPlayerCount === 10000) {
+             <strong class="text-info">Massive (10k+)</strong>
+           } @else if (prefs.minPlayerCount === 1000) {
+             <strong class="text-readable-warning">Healthy (1k+)</strong>
+           } @else {
+             <strong class="text-secondary">Any Size</strong>
+           }
         }
       </li>
 
