@@ -15,10 +15,10 @@
       </li>
 
       <!-- Mode -->
-      <li class="list-group-item bg-transparent">
+       <li class="list-group-item bg-transparent">
         <small class="text-muted d-block">Mode</small>
         @if (prefs.playerType) {
-          <strong class="text-success">{{ getPlayerLabel() }}</strong>
+          <strong [ngClass]="getModeColor()">{{ getPlayerLabel() }}</strong>
         } @else {
           <span class="text-muted fst-italic">Awaiting Selection...</span>
         }
@@ -26,7 +26,7 @@
 
       <!-- Time -->
       <li class="list-group-item bg-transparent">
-        <small class="text-muted d-block">Average Game Time or Less</small>
+        <small class="text-muted d-block">Avg. Time to Beat Game (Max)</small>
         @if (prefs.playerType === 'multi') {
            <span>Activity Filter</span>
         } @else {
@@ -50,11 +50,12 @@
 
       <!-- Review Score -->
       <li class="list-group-item bg-transparent">
-        <small class="text-muted d-block">Min Score</small>
+        <small class="text-muted d-block">Minimum Score</small>
         @if (prefs.minReviewScore !== 'Any') {
-          <strong class="text-success">{{ getScoreLabel() }}</strong>
+          <strong [ngClass]="getScoreColor()">{{ getScoreLabel() }}</strong>
         } @else {
-          <span class="text-muted fst-italic">Any Score</span>
+          <!-- Any score I'll just keep as bold I guess -->
+          <strong class="text-primary">Any Score</strong>
         }
       </li>
 

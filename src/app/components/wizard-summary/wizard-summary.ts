@@ -9,8 +9,8 @@ import { QuestionnaireService, WizardPreferences } from '../../services/question
 })
 export class WizardSummary implements OnInit {
   prefs: WizardPreferences = { // just the default vals
-    platform: 'pc',
-    playerType: 'single',
+    platform: null,
+    playerType: null,
     maxHours: 50,
     genres: [],
     minReviewScore: 'Any',
@@ -47,9 +47,9 @@ export class WizardSummary implements OnInit {
     }
 
     const map = {
-      single: 'Solo Adventure',
-      coop: 'Co-Op Campaign',
-      multi: 'Multiplayer / PvP'
+      single: 'Single-Player',
+      coop: 'Co-Op',
+      multi: 'Multiplayer'
     };
 
     return map[this.prefs.playerType];
@@ -62,4 +62,39 @@ export class WizardSummary implements OnInit {
     if (s === 'Overwhelmingly Negative') return 'Overwhelmingly Neg.';
     return s; // 'Positive', 'Mixed', etc.
   }
+
+  // Let's cleanup the color look:
+
+  getModeColor(): string {
+    switch (this.prefs.playerType) {
+      case 'single': return 'text-primary'; // Blue
+      case 'coop': return 'text-success';   // Green
+      case 'multi': return 'text-danger';   // Red
+      default: return 'text-muted';
+    }
+  }
+
+  // Helper for Score Color
+  getScoreColor(): string {
+    switch (this.prefs.minReviewScore) {
+      case 'Overwhelmingly Positive':
+      case 'Very Positive':
+        return 'text-success'; // Green
+      case 'Positive':
+      case 'Mostly Positive':
+        return 'text-info';    // Cyan/Blue
+      case 'Mixed':
+        return 'text-warning'; // Yellow/Orange
+      case 'Mostly Negative':
+      case 'Negative':
+      case 'Very Negative':
+      case 'Overwhelmingly Negative':
+        return 'text-danger';  // Red
+      case 'Any':
+        return 'text-primary'; // Standard Blue
+      default:
+        return 'text-muted';
+    }
+  }
+
 }

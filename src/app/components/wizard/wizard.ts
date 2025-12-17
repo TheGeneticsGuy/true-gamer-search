@@ -17,10 +17,41 @@ export class Wizard implements OnInit {
 
   // Hardcoded Genre List - I chose popular genres
   availableGenres = [
-    'Action', 'Adventure', 'RPG', 'Strategy', 'Simulation',
-    'Indie', 'Casual', 'Racing', 'Sports', 'Horror',
-    'Puzzle', 'Platformer', 'Sci-Fi', 'Fantasy', 'Shooter'
+    'Action',
+    'Adventure',
+    'RPG',
+    'Strategy',
+    'Simulation',
+    'Indie',
+    'RTS',
+    'Racing',
+    'Sports',
+    'Horror',
+    'Puzzle',
+    'Platformer',
+    'Sci-Fi',
+    'Fantasy',
+    'Shooter'
   ];
+
+  multiplayerGenres = [
+  'Shooter',
+  'Extraction Shooter',
+  'Arena Shooter',
+  'Hero Shooter',
+  'Battle Royale',
+  'MOBA',
+  'MMO',
+  'Survival',
+  'Sandbox',
+  'Fighting',
+  'Brawler',
+  'Sports',
+  'Strategy',
+  'Social',
+  'Party'
+];
+
 
   constructor(private qService: QuestionnaireService, private router: Router) {
     this.prefs = this.qService.getCurrentPreferences();
@@ -40,15 +71,15 @@ export class Wizard implements OnInit {
   // WIZARD SELECTIONS
   selectPlatform(platform: 'pc' | 'steam_deck' | 'vr') {
     this.prefs.platform = platform;
-    this.qService.resetFutureSteps(1);
     this.syncState();
+    this.qService.resetFutureSteps(1);
     this.nextStep();
   }
 
   selectPlayerType(type: 'single' | 'coop' | 'multi') {
     this.prefs.playerType = type;
-    this.qService.resetFutureSteps(2);
     this.syncState();
+    this.qService.resetFutureSteps(2);
     this.nextStep();
   }
 

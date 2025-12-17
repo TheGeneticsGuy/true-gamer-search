@@ -47,24 +47,24 @@
                 type="checkbox"
                 [(ngModel)]="prefs.showWishlist"
                 (change)="syncState()">
-              <label class="form-check-label">Include games from my Wishlist?</label>
+              <label class="form-check-label">Include games from Wishlist</label>
             </div>
 
             <hr>
             <!-- Randomizer to bypass games -->
             <button class="btn btn-warning w-100 fw-bold" (click)="triggerRandomizer()">
-              <i class="bi bi-dice-5-fill me-2"></i> Skip Wizard. Pick 3 Random Games.
+              <i class="bi bi-dice-5-fill me-2"></i> Skip Wizard. Pick 3 Random Games to Consider.
             </button>
           }
 
           <!-- STEP 2 -->
           @if (currentStep === 2) {
-            <h4 class="text-center mb-4">Squad or Solo?</h4>
+            <h4 class="text-center mb-4">Multiplayer or Solo?</h4>
             <div class="row g-3">
               <div class="col-4">
                 <button class="btn btn-outline-primary w-100 h-100 py-4"
                   (click)="selectPlayerType('single')">
-                  <strong>Solo</strong><br><small>Campaign</small>
+                  <strong>Single-Player</strong><br><small>Campaign</small>
                 </button>
               </div>
               <div class="col-4">
@@ -76,7 +76,7 @@
               <div class="col-4">
                 <button class="btn btn-outline-danger w-100 h-100 py-4"
                   (click)="selectPlayerType('multi')">
-                  <strong>Multi</strong><br><small>PvP / MMO</small>
+                  <strong>Multiplayer</strong><br><small>PvP / MMO</small>
                 </button>
               </div>
             </div>
@@ -86,11 +86,11 @@
           @if (currentStep === 3) {
             <!-- Single OR Co-op gets Time Slider -->
             @if (prefs.playerType !== 'multi') {
-              <h4 class="text-center mb-4">Game has an average time to beat</h4>
+              <h4 class="text-center mb-4">Average Completion Time (Max) </h4>
               <label class="form-label d-flex justify-content-between">
                 <span>Max Duration:</span>
                 <span class="badge bg-primary fs-5">
-                  {{ prefs.maxHours >= 100 ? 'Any' : prefs.maxHours + ' hours' }}
+                  {{ prefs.maxHours >= 100 ? 'Any' : 'Up to ' + prefs.maxHours + (prefs.maxHours <= 1 ? ' hour' : ' hours' ) }}
                 </span>
               </label>
 
@@ -118,14 +118,26 @@
             <p class="text-center text-muted small">Select as many as you like</p>
 
             <div class="genre-grid">
-              @for (genre of availableGenres; track genre) {
-                <div
-                  class="genre-card"
-                  [class.selected]="prefs.genres.includes(genre)"
-                  (click)="toggleGenre(genre)">
-                  {{ genre }}
-                </div>
-              }
+
+              @if (prefs.playerType !== 'multi') {
+                @for (genre of availableGenres; track genre) {
+                    <div
+                    class="genre-card"
+                    [class.selected]="prefs.genres.includes(genre)"
+                    (click)="toggleGenre(genre)">
+                    {{ genre }}
+                    </div>
+                }
+            } @else {
+                @for (genre of multiplayerGenres; track genre) {
+                    <div
+                    class="genre-card"
+                    [class.selected]="prefs.genres.includes(genre)"
+                    (click)="toggleGenre(genre)">
+                    {{ genre }}
+                    </div>
+                }
+            }
             </div>
           }
 
@@ -201,12 +213,16 @@
               </div>
 
               <!-- The "Mid" (Collapsible but still an option) -->
-              <div class="text-center mt-2">
-                <button class="btn btn-sm btn-link text-muted text-decoration-none"
+
+               <div class="text-center mt-3">
+                <button class="btn btn-outline-secondary btn-sm w-100 py-2 d-flex align-items-center justify-content-center gap-2 toggle-btn"
                         type="button"
                         data-bs-toggle="collapse"
-                        data-bs-target="#lowerScores">
-                  Show Lower Scores (Mixed & Negative) <i class="bi bi-chevron-down"></i>
+                        data-bs-target="#lowerScores"
+                        aria-expanded="false"
+                        aria-controls="lowerScores">
+                  <span>Show Lower Scores (Mixed & Negative)</span>
+                  <i class="bi bi-chevron-down transition-icon"></i>
                 </button>
               </div>
 

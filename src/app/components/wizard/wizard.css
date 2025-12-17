@@ -24,3 +24,36 @@
   background-color: #e7f1ff;
   color: #0d6efd;
 }
+
+.toggle-btn[aria-expanded="true"] .transition-icon {
+  transform: rotate(180deg);
+}
+.toggle-btn {
+    color: #000;
+}
+
+.transition-icon {
+  transition: transform 0.2s ease;
+}
+
+.toggle-btn:hover {
+  background-color: #c4c6c9;
+  color: #212529;
+  border-color: #6c757d;
+}
+
+.btn-outline-warning {
+  color: #b35900;
+  border-color: #ffc107;
+}
+
+.btn-outline-warning:hover,
+.btn-outline-warning.active {
+  color: #000;
+  background-color: #ffc107;
+  border-color: #ffc107;
+}
+.btn.active {
+  font-weight: 700;
+  border-width: 2px;
+}
