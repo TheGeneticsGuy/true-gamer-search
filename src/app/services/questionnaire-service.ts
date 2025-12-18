@@ -122,4 +122,12 @@ export class QuestionnaireService {
     return shuffled.slice(0, count);
   }
 
+  // This should be reset when swapping accounts
+  clearLibrary() {
+    this.masterLibrarySubject.next([]);
+    this.wishlistSubject.next([]);
+    this.statsSubject.next({ total: 0, steamDeck: 0, vr: 0, single: 0, coop: 0, multi: 0, wishlist: 0 });
+    this.resetFutureSteps(1);
+  }
+
 }

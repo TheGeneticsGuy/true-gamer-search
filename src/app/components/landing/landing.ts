@@ -136,8 +136,14 @@ export class Landing implements OnInit {
 
   onLogout() {
     this.steamService.logout();
+    this.qService.clearLibrary();
     this.foundUser = null;
     this.profileName.reset();
+
+    if (this.syncInterval) {
+      clearInterval(this.syncInterval);
+      this.syncInterval = null;
+    }
   }
 
   onStartSearch() {
