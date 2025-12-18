@@ -8,13 +8,15 @@ export interface SteamUser {
   steamId: string;
   username: string;
   avatarUrl: string;
+  lastSync?: Date;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class SteamService {
-  private gamesUrl = `${environment.apiUrl}/steam`;
+  private gamesUrl = `${environment.apiUrl}/games`;
+  private authUrl = `${environment.apiUrl}/steam`;
 
   // This allows any component to know WHO is logged in instantly
   private currentUserSubject = new BehaviorSubject<SteamUser | null>(null);
@@ -27,12 +29,11 @@ export class SteamService {
     if (savedUser) {
       this.currentUserSubject.next(JSON.parse(savedUser));
     }
-    console.log(this.gamesUrl);
   }
 
   // Login Method
   login(input: string) {
-    return this.http.post<{ message: string, user: SteamUser }>(`${this.gamesUrl }/auth`, { input }).pipe(
+    return this.http.post<{ message: string, user: SteamUser }>(`${this.authUrl }/auth`, { input }).pipe(
       tap(response => {
         // Update State
         this.currentUserSubject.next(response.user);
@@ -59,14 +60,25 @@ export class SteamService {
       wishlistCount: number,
       games: Game[],
       wishlist: Game[]
-    }>(`${this.gamesUrl}/sync`, { steamId });
+    }>
+    (`${this.gamesUrl}/sync`, { steamId });
   }
 
   // This is used on page load if already logged in.
   getLibrary(steamId: string) {
-    return this.http.get<{ games: Game[] }>(`${this.gamesUrl}/library/${steamId}`);
+    return this.http.get<{
+      games: Game[],
+      wishlist: Game[]
+
+    }>
+    (`${this.gamesUrl}/library/${steamId}`);
   }
 
-
+  // If you reload after updating it will reload old user, so need to udpate the local storage too
+  updateCachedUser(updatedUser: SteamUser) {
+    // Update the Observable so all subs get new date
+    this.currentUserSubject.next(updatedUser);
+    localStorage.setItem('tgs_user', JSON.stringify(updatedUser));
+  }
 
 }

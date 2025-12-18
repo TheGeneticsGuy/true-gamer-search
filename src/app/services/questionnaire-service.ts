@@ -21,6 +21,7 @@ export interface LibraryStats {
   single: number;
   coop: number; // As in, co-op, not coop lol
   multi: number;
+  wishlist: number;
 }
 
 @Injectable({
@@ -32,7 +33,7 @@ export class QuestionnaireService {
   private wishlistSubject = new BehaviorSubject<Game[]>([]);
 
   // The Calculated Stats (for the count on the wizard buttons)
-  private statsSubject = new BehaviorSubject<LibraryStats>({ total: 0, steamDeck: 0, vr: 0, single: 0, coop: 0, multi: 0 });
+  private statsSubject = new BehaviorSubject<LibraryStats>({ total: 0, steamDeck: 0, vr: 0, single: 0, coop: 0, multi: 0, wishlist: 0});
   public stats$ = this.statsSubject.asObservable();
 
   // User Preferences
@@ -56,18 +57,19 @@ export class QuestionnaireService {
   setLibrary(games: Game[], wishlist: Game[]) {
     this.masterLibrarySubject.next(games);
     this.wishlistSubject.next(wishlist);
-    this.calculateStats(games);
+    this.calculateStats(games, wishlist);
   }
 
   // Counts the numbers of each of these
-  private calculateStats(games: Game[]) {
+  private calculateStats(games: Game[], wishlist: Game[]) {
     const stats: LibraryStats = {
       total: games.length,
       steamDeck: games.filter(g => g.steamDeckVerified).length,
       vr: games.filter(g => g.tags?.includes('VR')).length,
       single: games.filter(g => g.tags?.includes('Singleplayer')).length,
       coop: games.filter(g=> g.tags?.includes('Co-op')).length,
-      multi: games.filter(g => g.tags?.includes('Multiplayer')).length
+      multi: games.filter(g => g.tags?.includes('Multiplayer')).length,
+      wishlist: wishlist ? wishlist.length : 0,
     };
     this.statsSubject.next(stats);
   }

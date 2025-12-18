@@ -41,27 +41,68 @@
         <div class="text-center mb-4">
           <img [src]="foundUser.avatarUrl" class="rounded-circle shadow-sm mb-3" style="width: 80px; height: 80px;">
           <h4>Welcome, {{ foundUser.username }}</h4>
-          <p class="text-muted small">Ready to sync your games?</p>
+
+          <!-- Games Count Badge -->
+          <div class="mb-3">
+            <span class="badge bg-secondary fs-6">
+              <i class="bi bi-collection-play me-1"></i>
+              {{ totalGames }} Games Imported from Steam
+            </span>
+          </div>
         </div>
 
         <div class="d-grid gap-3">
-          <button class="btn btn-success btn-lg" (click)="onSync()" [disabled]="isLoading">
-            @if (isLoading) {
-              <span class="spinner-border spinner-border-sm me-2"></span> Syncing...
-            } @else {
-              <i class="bi bi-cloud-download me-2"></i> Sync Library & Wishlist
-            }
+
+          <!-- Only enabled if there are actually games -->
+          <button class="btn btn-primary btn-lg py-3"
+            (click)="onStartSearch()"
+            [disabled]="totalGames === 0">
+            <i class="bi bi-controller me-2"></i> Find a Game
           </button>
 
-          <button class="btn btn-outline-secondary" (click)="onSkipSync()" [disabled]="isLoading">
-            Skip Sync
+          <hr class="my-2">
+
+          <!-- Sync button disabled if Loading OR Cooldown active -->
+          <button class="btn btn-outline-success d-flex justify-content-between align-items-center px-4 py-2"
+            (click)="onSync()"
+            [disabled]="isLoading || cooldownMinutes > 0">
+
+            <!-- Left Side text -->
+            <div class="text-start">
+              <div class="fw-bold">
+                @if (isLoading) {
+                  Syncing...
+                } @else {
+                  Sync Steam Library
+                }
+              </div>
+              <small class="text-muted" style="font-size: 0.8rem;">
+                @if (isLoading) {
+                  Please wait...
+                } @else if (cooldownMinutes > 0) {
+                  Next sync available in {{ cooldownMinutes }} min
+                } @else {
+                  Last synced: {{ foundUser.lastSync | timeAgo }}
+                }
+              </small>
+            </div>
+
+            <!-- Right Side Icon -->
+            <div>
+              @if (isLoading) {
+                <span class="spinner-border spinner-border-sm text-success"></span>
+              } @else {
+                <i class="bi bi-arrow-repeat fs-4"></i>
+              }
+            </div>
+
           </button>
 
-          <hr>
-
-          <button class="btn btn-link text-danger text-decoration-none btn-sm" (click)="onLogout()">
-            Not you? Switch Account
-          </button>
+          <div class="text-center mt-2">
+            <button class="btn btn-link text-danger text-decoration-none btn-sm" (click)="onLogout()">
+              Not you? Switch Account
+            </button>
+          </div>
         </div>
       }
 

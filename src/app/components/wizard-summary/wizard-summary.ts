@@ -64,6 +64,12 @@ export class WizardSummary implements OnInit {
     return s; // 'Positive', 'Mixed', etc.
   }
 
+  restart() {
+    this.qService.resetFutureSteps(1); // Reset everything
+    // Should I just route to /wizard again which resets the component state?? Maybe...
+    window.location.reload();
+  }
+
   // Let's cleanup the color look:
 
   getModeColor(): string {

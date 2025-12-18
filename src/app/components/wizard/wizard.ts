@@ -13,7 +13,7 @@ export class Wizard implements OnInit {
   totalSteps = 5;
 
   prefs!: WizardPreferences; // Declaring but not assigning yet til constructor
-  stats: LibraryStats = { total: 0, steamDeck: 0, vr: 0, single: 0, coop: 0, multi: 0 };
+  stats: LibraryStats = { total: 0, steamDeck: 0, vr: 0, single: 0, coop: 0, multi: 0, wishlist: 0 };
 
   // Hardcoded Genre List - I chose popular genres
   availableGenres = [
@@ -102,6 +102,7 @@ export class Wizard implements OnInit {
   selectActivity(minPlayers: number) {
     this.prefs.minPlayerCount = minPlayers;
     this.syncState();
+    this.nextStep();
   }
 
   // NAV

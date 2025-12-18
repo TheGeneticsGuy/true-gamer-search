@@ -13,6 +13,7 @@ import { QueueContainer } from './components/queue-container/queue-container';
 import { GameCard } from './components/game-card/game-card';
 import { LibraryList } from './components/library-list/library-list';
 import { WizardSummary } from './components/wizard-summary/wizard-summary';
+import { TimeAgoPipe } from './pipes/time-ago-pipe';
 
 @NgModule({
   declarations: [
@@ -24,7 +25,8 @@ import { WizardSummary } from './components/wizard-summary/wizard-summary';
     QueueContainer,
     GameCard,
     LibraryList,
-    WizardSummary
+    WizardSummary,
+    TimeAgoPipe
   ],
   imports: [
     BrowserModule,

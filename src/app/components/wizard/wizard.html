@@ -17,28 +17,25 @@
 
           <!-- STEP 1 -->
           @if (currentStep === 1) {
-            <h4 class="text-center mb-4">The Basics</h4>
+            <h4 class="text-center mb-4">Select Your Platform</h4>
 
             <div class="d-grid gap-3 mb-4">
               <button class="btn btn-outline-dark btn-lg p-3 d-flex justify-content-between align-items-center"
                 [class.active]="prefs.platform === 'pc'"
                 (click)="selectPlatform('pc')">
                 <span><i class="bi bi-pc-display me-2"></i> Desktop / Laptop</span>
-                <span class="badge bg-secondary rounded-pill">{{ stats.total || 0 }}</span>
               </button>
 
               <button class="btn btn-outline-dark btn-lg p-3 d-flex justify-content-between align-items-center"
                 [class.active]="prefs.platform === 'steam_deck'"
                 (click)="selectPlatform('steam_deck')">
                 <span><i class="bi bi-controller me-2"></i> Steam Deck</span>
-                <span class="badge bg-secondary rounded-pill">{{ stats.steamDeck || 0 }}</span>
               </button>
 
               <button class="btn btn-outline-dark btn-lg p-3 d-flex justify-content-between align-items-center"
                 [class.active]="prefs.platform === 'vr'"
                 (click)="selectPlatform('vr')">
                 <span><i class="bi bi-headset-vr me-2"></i> VR Headset</span>
-                <span class="badge bg-secondary rounded-pill">{{ stats.vr || 0 }}</span>
               </button>
             </div>
 
@@ -179,7 +176,6 @@
 
             <div class="d-grid gap-3">
 
-              <!----> Show all games option -->
               <button class="btn btn-lg p-3 d-flex align-items-center justify-content-between"
                 [class.btn-primary]="prefs.minReviewScore === 'Any'"
                 [class.btn-outline-primary]="prefs.minReviewScore !== 'Any'"
