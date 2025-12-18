@@ -1,59 +1,32 @@
-# TrueGamerSearch
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.2.
 
-## Development server
+# True Gamer Search
 
-To start a local development server, run:
+**True Gamer Search** is a full-stack web application built on the MEAN stack (MongoDB, Express, Angular, Node.js) designed to help Steam users rediscover their gaming libraries and decide what to play next. It acts as a smart "Discovery Queue" for your own games by connecting to the Steam Web API, syncing your owned games and wishlist, and guiding you through a dynamic questionnaire to find the perfect game for your current mood and hardware.
 
-```bash
-ng serve
-```
+![Example Profile](https://i.imgur.com/qrlAM2X.jpeg)
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+![Example Search 2](https://i.imgur.com/tD73q5T.jpeg)
 
-## Code scaffolding
+![Example Search 3](https://i.imgur.com/VnlfiYG.jpeg)
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+The application serves as a demonstration of modern web development principles, including:
+- **Component-based Architecture** with Angular for a reactive and modular UI.
+- **RESTful API Design** using Node.js and Express to handle data logic and third-party API communication.
+- **NoSQL Database Persistence** with MongoDB (Atlas) to store user profiles and game metadata.
+- **Reactive State Management** using RxJS `BehaviorSubject` to create a seamless, real-time user experience between components.
 
-```bash
-ng generate component component-name
-```
+---
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Features
 
-```bash
-ng generate --help
-```
+- **Steam Library Sync:** Authenticates users via their public Steam ID or Steam Gamer Tag and syncs their entire game library and wishlist.
+- **Dynamic Wizard:** A multi-step questionnaire that filters games based on platform (PC/Deck/VR), player type (Solo/Co-op/Multiplayer), time commitment, genres, and review scores.
+- **Smart Game Queue:** Generates a curated queue of game recommendations based on your filters, fetching rich metadata like cover art, descriptions, and review scores just-in-time.
 
-## Building
+## Tech Stack
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **Frontend:** Angular 18+, TypeScript, Bootstrap 5
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB with Mongoose
+- **APIs:** Steam Web API
