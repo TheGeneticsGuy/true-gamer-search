@@ -15,8 +15,8 @@ export class QueueContainer implements OnInit {
   isLoading = true;
   candidates: Game[] = [];
   queue: GameDetails[] = [];
-  currentIndex = 0;
   targetQueueSize = 10;
+  batchCount = 0;
 
   // Filters
   prefs: WizardPreferences;
@@ -43,8 +43,10 @@ export class QueueContainer implements OnInit {
 
   processNextBatch() {
     // Stop if we have enough games OR no more candidates
+    this.batchCount++;
     if (this.queue.length >= this.targetQueueSize || this.candidates.length === 0) {
       this.isLoading = false;
+      console.log('Finished1`')
       return;
     }
 
@@ -84,4 +86,15 @@ export class QueueContainer implements OnInit {
       return true;
     });
   }
+
+  nextGame() {
+    // Remove first item from the queue
+    this.queue.shift();
+
+    // If we are running low on games gonna fetch data in the background
+    if (this.queue.length < 3) {
+      this.processNextBatch();
+    }
+  }
+
 }

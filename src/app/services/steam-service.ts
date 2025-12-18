@@ -4,6 +4,7 @@ import { BehaviorSubject, tap } from 'rxjs';
 import { Game } from '../models/game.model';
 import { environment } from '../../environments/environment.development';
 import { GameDetails } from '../models/game-details.model';
+import { QuestionnaireService } from './questionnaire-service';
 
 export interface SteamUser {
   steamId: string;
@@ -24,11 +25,16 @@ export class SteamService {
   // Creating a read-only version of the user data stream
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient) {
-    // Auto-login if found in LocalStorage
+  constructor(private http: HttpClient, private qService: QuestionnaireService) {
     const savedUser = localStorage.getItem('tgs_user');
     if (savedUser) {
-      this.currentUserSubject.next(JSON.parse(savedUser));
+      const user = JSON.parse(savedUser);
+      this.currentUserSubject.next(user);
+
+      // Auto-get library on reload!
+      this.getLibrary(user.steamId).subscribe(res => {
+        this.qService.setLibrary(res.games, res.wishlist);
+      });
     }
   }
 

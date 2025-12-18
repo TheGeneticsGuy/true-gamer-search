@@ -1,1 +1,26 @@
-<p>queue-container works!</p>
+<div class="container d-flex flex-column align-items-center justify-content-center vh-100">
+
+  @if (isLoading && queue.length === 0) {
+    <div class="text-center">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-3 text-muted">Scanning your library for matches...</p>
+      <small>Checking batch {{ batchCount }}...</small>
+    </div>
+  }
+
+  @else if (queue.length > 0) {
+    <app-game-card
+      [game]="queue[0]"
+      (nextEvent)="nextGame()">
+    </app-game-card>
+  }
+
+  @else {
+    <div class="text-center">
+      <h3>No games found!</h3>
+      <p>Try relaxing your filters.</p>
+      <button class="btn btn-primary" routerLink="/wizard">Back to Wizard</button>
+    </div>
+  }
+
+</div>
