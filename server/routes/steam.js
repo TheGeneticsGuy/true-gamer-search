@@ -53,6 +53,7 @@ router.post('/auth', async (req, res) => {
         username: player.personaname,
         avatarUrl: player.avatarfull,
         profileUrl: player.profileurl,
+        lastSync: new Date(0),
         games: [],
         wishlist: []
       });

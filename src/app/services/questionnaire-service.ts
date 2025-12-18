@@ -133,11 +133,6 @@ export class QuestionnaireService {
   // Core filtering logic
   getFilteredCandidates(): Game[] {
     const allGames = this.masterLibrarySubject.value;
-
-    console.log('--- DEBUG FILTER ---');
-    console.log('Master Library Count:', allGames.length);
-    console.log('Prefs:', this.preferencesSubject.value);
-
     const prefs = this.preferencesSubject.value;
     let pool: Game[] = [];
 

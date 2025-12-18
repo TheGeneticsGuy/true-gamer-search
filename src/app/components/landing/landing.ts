@@ -100,6 +100,12 @@ export class Landing implements OnInit {
 
   // --- COOLDOWN LOGIC ---
   calculateCooldown() {
+
+    if (this.totalGames === 0) {
+      this.cooldownMinutes = 0;
+      return;
+    }
+
     if (!this.foundUser?.lastSync) return;
 
     const last = new Date(this.foundUser.lastSync).getTime();

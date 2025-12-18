@@ -1,1 +1,27 @@
-<p>header works!</p>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container">
+
+    <!-- Logo eventually -->
+    <a class="navbar-brand fw-bold d-flex align-items-center" routerLink="/">
+      <i class="bi bi-controller fs-4 me-2 text-primary"></i>
+      True Gamer Search
+    </a>
+
+    <!-- RIGHT SIDE -->
+    <div class="d-flex align-items-center">
+
+      @if (user) {
+        <div class="d-flex align-items-center text-white" style="cursor: pointer;" routerLink="/">
+          <div class="text-end me-2 d-none d-sm-block">
+            <div class="fw-bold" style="font-size: 0.9rem;">{{ user.username }}</div>
+            <small class="text-muted" style="font-size: 0.75rem;">Logged In</small>
+          </div>
+          <img [src]="user.avatarUrl" class="rounded-circle border border-secondary" width="40" height="40">
+        </div>
+      } @else {
+        <a class="btn btn-outline-light btn-sm" routerLink="/">Login</a>
+      }
+
+    </div>
+  </div>
+</nav>

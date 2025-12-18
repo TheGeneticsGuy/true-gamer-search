@@ -10,6 +10,9 @@ export class TimeAgoPipe implements PipeTransform {
     if (!value) return 'Never';
 
     const date = new Date(value);
+    if (date.getFullYear() < 2000) { // to overcome the placeholder
+      return 'Never';
+    }
     const now = new Date();
     const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
