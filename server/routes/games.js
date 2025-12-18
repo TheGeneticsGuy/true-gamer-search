@@ -2,87 +2,93 @@ const express = require('express');
 const router = express.Router();
 const axios = require('axios');
 const User = require('../models/user');
+const GameDetails = require('../models/game-details');
 
 const API_KEY = process.env.STEAM_API_KEY;
 
 // POST /api/games/sync
-router.post('/sync', async (req, res) => {
-  const steamId = req.body.steamId;
+router.post('/details', async (req, res) => {
+  const appIds = req.body.appIds;
 
-  if (!steamId) {
-    return res.status(400).json({ message: 'Steam ID required' });
+  if (!appIds || !Array.isArray(appIds)) {
+    return res.status(400).json({ message: 'Array of App IDs required' });
   }
 
   try {
-    // Get game library
-    const libUrl = `http://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key=${API_KEY}&steamid=${steamId}&format=json&include_appinfo=true&include_played_free_games=true`;
+    const results = [];
+    const idsToFetch = [];
 
-    const libResponse = await axios.get(libUrl);
-    const steamGames = libResponse.data.response.games || [];
+    // heck Cache (MongoDB)
+    const cachedGames = await GameDetails.find({ appId: { $in: appIds } });
 
-    // Fetch Wishlist
-    const wishUrl = `https://store.steampowered.com/wishlist/profiles/${steamId}/wishlistdata/`;
-    const wishResponse = await axios.get(wishUrl);
-    const wishData = wishResponse.data;
+    // Creating a local cached map for faster lookup
+    const cacheMap = new Map(cachedGames.map(g => [g.appId, g]));
 
-    // Find User
-    const user = await User.findOne({ steamId: steamId });
-    if (!user) return res.status(404).json({ message: 'User not found' });
-
-    // Process the Library
-    const existingMap = new Map(user.games.map(g => [g.appId, g]));
-    const updatedGamesList = [];
-
-    for (const sGame of steamGames) {
-      if (existingMap.has(sGame.appid)) {
-        const existing = existingMap.get(sGame.appid);
-        existing.playtime_forever = sGame.playtime_forever;
-        updatedGamesList.push(existing);
+    // Determine which is missing
+    for (const id of appIds) {
+      if (cacheMap.has(id)) {
+        results.push(cacheMap.get(id));
       } else {
-        updatedGamesList.push({
-          appId: sGame.appid,
-          name: sGame.name,
-          img_icon_url: sGame.img_icon_url,
-          playtime_forever: sGame.playtime_forever,
-          status: 'Backlog'
-        });
+        idsToFetch.push(id);
       }
     }
 
-    // Process Wishlist
-    const updatedWishlist = [];
-    if (wishData && typeof wishData === 'object') {
-      for (const [appId, data] of Object.entries(wishData)) {
+    // Get missing from Steam (Limit to 10 at a time to be safe, though Steam allows more
+    // I just don't want to burn my key as I read about it happening.
+    // Also, it was kind of buggy. Steam Store API public endpoint doesn't allow bulk fetching well, probably cause there's so muc hdata.
+    // As such I need to loop. And thus, to prevent timeouts, gonna process in parallel batches.
 
-        if (!updatedGamesList.some(g => g.appId === Number(appId))) {
-           updatedWishlist.push({
-             appId: Number(appId),
-             name: data.name,
-             img_icon_url: data.capsule,
-             priority: data.priority,
-             dateAdded: new Date(data.added * 1000)
-           });
+    if (idsToFetch.length > 0) {
+      const fetchPromises = idsToFetch.map(async (id) => {
+        try {
+          // Steam Store API - Don't actually need a key for this, but it is rate limited.
+          const storeUrl = `https://store.steampowered.com/api/appdetails?appids=${id}`;
+          const response = await axios.get(storeUrl);
+
+          if (response.data && response.data[id] && response.data[id].success) {
+            const data = response.data[id].data;
+
+            // Map to our Schema
+            const newGame = new GameDetails({
+              appId: data.steam_appid,
+              name: data.name,
+              shortDescription: data.short_description,
+              headerImage: data.header_image,
+              backgroundImage: data.background,
+              developers: data.developers,
+              publishers: data.publishers,
+              releaseDate: data.release_date?.date,
+              isFree: data.is_free,
+              controllerSupport: data.controller_support,
+              categories: data.categories,
+              genres: data.genres,
+              metacritic: data.metacritic?.score
+            });
+
+            await newGame.save();
+            return newGame;
+          }
+          return null; // Failure, or also not found
+        } catch (err) {
+          console.error(`Failed to fetch ${id}`, err.message);
+          return null;
         }
+      });
 
-      }
+      // Wait for all fetches
+      const newGames = await Promise.all(fetchPromises);
+
+      // Filter out nulls and add to results
+      newGames.forEach(g => {
+        if (g) results.push(g);
+      });
     }
 
-    user.games = updatedGamesList;
-    user.wishlist = updatedWishlist;
-    user.lastSync = new Date();
-    await user.save();
-
-    res.status(200).json({
-        message: 'Synced successfully',
-        libraryCount: user.games.length,
-        wishlistCount: user.wishlist.length,
-        games: user.games,
-        wishlist: user.wishlist
-    });
+    res.status(200).json(results);
 
   } catch (error) {
-    console.error('Sync Error:', error.message);
-    res.status(500).json({ message: 'Failed to sync with Steam' });
+    console.error('Details Error:', error);
+    res.status(500).json({ message: 'Error getting game details' });
   }
 });
 

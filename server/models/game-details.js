@@ -5,14 +5,15 @@ const gameDetailsSchema = mongoose.Schema({
   name: { type: String, required: true },
   headerImage: { type: String },
   shortDescription: { type: String },
+  backgroundImage: { type: String },
 
   // Dev info
   developers: [{ type: String }],
   publishers: [{ type: String }],
   releaseDate: { type: String },
-
-  // The Filters
   isFree: { type: Boolean, default: false },
+
+  // The Filters - steam returns 'full_gamepad'
   controllerSupport: { type: String }, // "full", "none", "Partial?"
 
   // Categories (Single-Player, Co-op, Multiplayer)
@@ -28,13 +29,16 @@ const gameDetailsSchema = mongoose.Schema({
   }],
 
   // Reviews (From appreviews API)
-  reviews: {
-    summary: { type: String }, // "Very Positive"
-    score: { type: Number },   // 0-10 internal score
-    total: { type: Number },
-    desc: { type: String }     // "95% of the 14,000 reviews..."
-  },
+//   reviews: {
+//     summary: { type: String }, // "Very Positive"
+//     score: { type: Number },   // 0-10 internal score
+//     total: { type: Number },
+//     desc: { type: String }     // "95% of the 500 reviews..."
+//   },
 
+  metacritic: { type: Number },
+
+  // Timestamps
   lastUpdated: { type: Date, default: Date.now }
 });
 

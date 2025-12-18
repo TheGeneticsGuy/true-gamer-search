@@ -130,4 +130,31 @@ export class QuestionnaireService {
     this.resetFutureSteps(1);
   }
 
+  // Core filtering logic
+  getFilteredCandidates(): Game[] {
+    const allGames = this.masterLibrarySubject.value;
+    const prefs = this.preferencesSubject.value;
+    let pool: Game[] = [];
+
+    // Need to Merge Library + Wishlist (if enabled) ?
+    pool = [...allGames];
+    if (prefs.showWishlist && this.wishlistSubject.value.length > 0) {
+       const wish = this.wishlistSubject.value.map(g => ({...g, onWishlist: true}));
+       pool = [...pool, ...wish];
+    }
+
+    // Time Filter (Only applies to owned games with playtime)
+    // Wishlist games usually have 0 playtime, so we keep them
+    if (prefs.maxHours < 100) {
+      pool = pool.filter(g => {
+        if (g.onWishlist) return true;
+        const hours = g.playtime_forever / 60;
+        return hours <= prefs.maxHours;
+      });
+    }
+
+    // Shuffle - keeps it interesting
+    return pool.sort(() => 0.5 - Math.random());
+  }
+
 }

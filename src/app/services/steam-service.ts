@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, tap } from 'rxjs';
 import { Game } from '../models/game.model';
 import { environment } from '../../environments/environment.development';
+import { GameDetails } from '../models/game-details.model';
 
 export interface SteamUser {
   steamId: string;
@@ -79,6 +80,10 @@ export class SteamService {
     // Update the Observable so all subs get new date
     this.currentUserSubject.next(updatedUser);
     localStorage.setItem('tgs_user', JSON.stringify(updatedUser));
+  }
+
+  getGameDetails(appIds: number[]) {
+    return this.http.post<GameDetails[]>(`${this.gamesUrl}/details`, { appIds });
   }
 
 }
