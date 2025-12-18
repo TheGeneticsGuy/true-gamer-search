@@ -10,7 +10,7 @@ const API_KEY = process.env.STEAM_API_KEY;
 console.log('Steam Route Loaded. API Key exists:', !!API_KEY);
 
 router.post('/auth', async (req, res) => {
-  console.log('Received Auth Request:', req.body); // <--- Debug Log
+  console.log('Received Auth Request:', req.body); //
 
   const userInput = req.body.input;
 
@@ -21,7 +21,7 @@ router.post('/auth', async (req, res) => {
   try {
     let steamId = userInput;
 
-    // 1. Resolve Vanity URL if input is NOT a 17-digit number
+    // Resolve Gamer Tag URL if input is NOT a 17-digit number
     if (!/^\d{17}$/.test(userInput)) {
       const resolveUrl = `${STEAM_API_BASE}/ISteamUser/ResolveVanityURL/v0001/?key=${API_KEY}&vanityurl=${userInput}`;
       const resolveRes = await axios.get(resolveUrl);
@@ -44,7 +44,7 @@ router.post('/auth', async (req, res) => {
 
     const player = players[0];
 
-    // 3. Upsert User
+    // Upsert User
     let user = await User.findOne({ steamId: steamId });
 
     if (!user) {
@@ -68,7 +68,8 @@ router.post('/auth', async (req, res) => {
       user: {
         steamId: user.steamId,
         username: user.username,
-        avatarUrl: user.avatarUrl
+        avatarUrl: user.avatarUrl,
+        lastSync: user.lastSync
       }
     });
 

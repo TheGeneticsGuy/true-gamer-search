@@ -63,7 +63,7 @@
           <hr class="my-2">
 
           <!-- Sync button disabled if Loading OR Cooldown active -->
-          <button class="btn btn-outline-success d-flex justify-content-between align-items-center px-4 py-2"
+          <button class="btn btn-custom-sync d-flex justify-content-between align-items-center px-4 py-2"
             (click)="onSync()"
             [disabled]="isLoading || cooldownMinutes > 0">
 
@@ -92,7 +92,7 @@
               @if (isLoading) {
                 <span class="spinner-border spinner-border-sm text-success"></span>
               } @else {
-                <i class="bi bi-arrow-repeat fs-4"></i>
+                <img src="/assets/images/steam-logo.png" alt="Steam" width="50" height="50">
               }
             </div>
 

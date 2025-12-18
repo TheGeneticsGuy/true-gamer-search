@@ -61,7 +61,11 @@ export class Landing implements OnInit {
     this.steamService.login(this.profileName.value).subscribe({
       next: (response) => {
         this.isLoading = false;
-        this.foundUser = response.user; // Switching the UI to the found state
+        this.foundUser = response.user;
+        this.calculateCooldown();
+
+        // Check if this user has games in DB immediately!
+        this.loadLocalStats();
       },
       error: () => {
         this.isLoading = false;
@@ -134,11 +138,14 @@ export class Landing implements OnInit {
     });
   }
 
-  onLogout() {
+   onLogout() {
+    // Need to reset the local vars if logging out.
     this.steamService.logout();
     this.qService.clearLibrary();
     this.foundUser = null;
     this.profileName.reset();
+    this.totalGames = 0;
+    this.cooldownMinutes = 0;
 
     if (this.syncInterval) {
       clearInterval(this.syncInterval);

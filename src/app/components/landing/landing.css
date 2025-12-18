@@ -1,0 +1,16 @@
+.btn-custom-sync {
+  color: #087944;
+  border-color: #087944;
+  background-color: transparent;
+}
+
+.btn-custom-sync:hover {
+  background-color: #f0fff4;
+  color: #146c43;
+  border-color: #146c43;
+}
+
+.btn-custom-sync:disabled {
+  border-color: #087944a2;
+  color: #087944da;
+}
