@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SteamService } from '../../services/steam-service';
 import { QuestionnaireService, WizardPreferences  } from '../../services/questionnaire-service';
 import { GameDetails } from '../../models/game-details.model';
+import { Game } from '../../models/game.model';
 
 @Component({
   selector: 'app-queue-container',
@@ -12,8 +13,10 @@ import { GameDetails } from '../../models/game-details.model';
 export class QueueContainer implements OnInit {
   // State
   isLoading = true;
+  candidates: Game[] = [];
   queue: GameDetails[] = [];
   currentIndex = 0;
+  targetQueueSize = 10;
 
   // Filters
   prefs: WizardPreferences;
@@ -31,22 +34,32 @@ export class QueueContainer implements OnInit {
 
   loadQueue() {
     this.isLoading = true;
-    const candidates = this.qService.getFilteredCandidates();
-    const batch = candidates.slice(0, 10).map(g => g.appId);
 
-    if (batch.length === 0) {
+    // 1. Get ALL valid candidates based on Time/Wishlist (ignoring Genre for now)
+    this.candidates = this.qService.getFilteredCandidates();
+
+    this.processNextBatch();
+  }
+
+  processNextBatch() {
+    // Stop if we have enough games OR no more candidates
+    if (this.queue.length >= this.targetQueueSize || this.candidates.length === 0) {
       this.isLoading = false;
-      // Handle "No Games Found" case
       return;
     }
 
-    // Deep Request (Server)
-    this.steamService.getGameDetails(batch).subscribe(details => {
-      // Apply Strict Filters (Genres, Scores) here
-      // This is the genres match
-      this.queue = this.applyStrictFilters(details);
+    // Take next 10 candidates
+    const batch = this.candidates.splice(0, 10).map(g => g.appId);
 
-      this.isLoading = false;
+    // Fetch Details
+    this.steamService.getGameDetails(batch).subscribe(details => {
+      // Apply Strict Genre Filters here
+      const matches = this.applyStrictFilters(details);
+
+      this.queue = [...this.queue, ...matches];
+
+      // Recursive call: Try to fill the rest of the queue
+      this.processNextBatch();
     });
   }
 
