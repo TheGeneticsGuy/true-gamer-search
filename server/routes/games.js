@@ -4,12 +4,12 @@ const axios = require('axios');
 const User = require('../models/user');
 const GameDetails = require('../models/game-details');
 
-const API_KEY = process.env.STEAM_API_KEY;
+// const API_KEY = process.env.STEAM_API_KEY;
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-// POST /api/games/sync
+// POST /api/games/details
 router.post('/details', async (req, res) => {
   const appIds = req.body.appIds;
-
   if (!appIds || !Array.isArray(appIds)) {
     return res.status(400).json({ message: 'Array of App IDs required' });
   }
@@ -18,13 +18,10 @@ router.post('/details', async (req, res) => {
     const results = [];
     const idsToFetch = [];
 
-    // heck Cache (MongoDB)
+    // Check Cache
     const cachedGames = await GameDetails.find({ appId: { $in: appIds } });
-
-    // Creating a local cached map for faster lookup
     const cacheMap = new Map(cachedGames.map(g => [g.appId, g]));
 
-    // Determine which is missing
     for (const id of appIds) {
       if (cacheMap.has(id)) {
         results.push(cacheMap.get(id));
@@ -33,23 +30,22 @@ router.post('/details', async (req, res) => {
       }
     }
 
-    // Get missing from Steam (Limit to 10 at a time to be safe, though Steam allows more
-    // I just don't want to burn my key as I read about it happening.
-    // Also, it was kind of buggy. Steam Store API public endpoint doesn't allow bulk fetching well, probably cause there's so muc hdata.
-    // As such I need to loop. And thus, to prevent timeouts, gonna process in parallel batches.
-
+    // 2. Fetch missing from Steam (SEQUENTIAL LOOP to prevent - Steam limits requests)
     if (idsToFetch.length > 0) {
-      const fetchPromises = idsToFetch.map(async (id) => {
+      for (const id of idsToFetch) {
         try {
-          // Steam Store API - Don't actually need a key for this, but it is rate limited.
+          // Add a small delay (200ms) between requests to avoid steam blocking
+          await sleep(200);
+
           const storeUrl = `https://store.steampowered.com/api/appdetails?appids=${id}`;
           const response = await axios.get(storeUrl);
 
           if (response.data && response.data[id] && response.data[id].success) {
             const data = response.data[id].data;
 
-            // Map to our Schema
-            const newGame = new GameDetails({
+            // I was getting MongoDB E11000 Duplicate Key errors
+            // So, findOneAndUpdate ensures no duplicates and only creates if missing
+            const gameData = {
               appId: data.steam_appid,
               name: data.name,
               shortDescription: data.short_description,
@@ -62,33 +58,31 @@ router.post('/details', async (req, res) => {
               controllerSupport: data.controller_support,
               categories: data.categories,
               genres: data.genres,
-              metacritic: data.metacritic?.score
-            });
+              metacritic: data.metacritic?.score,
+              lastUpdated: new Date()
+            };
 
-            await newGame.save();
-            return newGame;
+            const savedGame = await GameDetails.findOneAndUpdate(
+              { appId: data.steam_appid }, // Search by ID
+              gameData,                    // Update with this data
+              { upsert: true, new: true }  // Create if missing
+            );
+
+            results.push(savedGame);
           }
-          return null; // Failure, or also not found
         } catch (err) {
-          console.error(`Failed to fetch ${id}`, err.message);
-          return null;
+          // If 429 happens, Gonna skip this game and continue
+          // 429 happens if steam says you are making too many requests too fast.
+          console.warn(`Skipped ${id}: ${err.message}`);
         }
-      });
-
-      // Wait for all fetches
-      const newGames = await Promise.all(fetchPromises);
-
-      // Filter out nulls and add to results
-      newGames.forEach(g => {
-        if (g) results.push(g);
-      });
+      }
     }
 
     res.status(200).json(results);
 
   } catch (error) {
     console.error('Details Error:', error);
-    res.status(500).json({ message: 'Error getting game details' });
+    res.status(500).json({ message: 'Error fetching game details' });
   }
 });
 

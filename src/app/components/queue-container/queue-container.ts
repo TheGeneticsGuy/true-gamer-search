@@ -46,7 +46,6 @@ export class QueueContainer implements OnInit {
     this.batchCount++;
     if (this.queue.length >= this.targetQueueSize || this.candidates.length === 0) {
       this.isLoading = false;
-      console.log('Finished1`')
       return;
     }
 
